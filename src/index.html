@@ -1067,6 +1067,49 @@
         return `**Terjadi kesalahan:** ${msg}`;
       }
 
+      // Runs API: kirim tugas, lalu cek hasilnya berkala (tahan timeout 524 dan layar mati).
+      async function hermesRequest(endpoint, headers, model, messages) {
+        const chat = () => fetch(endpoint, {
+          method: 'POST', headers,
+          body: JSON.stringify({ model, messages, stream: false })
+        });
+        if (!/\/chat\/completions\/?$/.test(endpoint)) return chat();
+        const runsUrl = endpoint.replace(/\/chat\/completions\/?$/, '/runs');
+        const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n');
+        const turns = messages.filter((m) => m.role !== 'system');
+        const body = {
+          model,
+          input: turns[turns.length - 1].content,
+          conversation_history: turns.slice(0, -1)
+        };
+        if (system) body.instructions = system;
+        const start = await fetch(runsUrl, { method: 'POST', headers, body: JSON.stringify(body) });
+        if (start.status === 404 || start.status === 405) return chat();
+        if (!start.ok) return start;
+        const { run_id } = await start.json();
+
+        const deadline = Date.now() + 30 * 60 * 1000;
+        while (true) {
+          await new Promise((r) => setTimeout(r, 3000));
+          let run = null;
+          try {
+            const res = await fetch(`${runsUrl}/${run_id}`, { headers });
+            if (res.ok) run = await res.json();
+            else if ([401, 403, 404].includes(res.status)) return res;
+          } catch (e) { /* jaringan putus sementara: coba lagi */ }
+          if (run && run.status === 'completed') {
+            return new Response(JSON.stringify({ reply: run.output || '(jawaban kosong)' }));
+          }
+          if (run && ['failed', 'cancelled'].includes(run.status)) {
+            throw new Error(`Tugas ${run.status}: ${run.error || 'tanpa keterangan'}`);
+          }
+          if (run && run.status === 'waiting_for_approval') {
+            throw new Error('Hermes menunggu persetujuan perintah. Setujui atau hentikan lewat server.');
+          }
+          if (Date.now() > deadline) throw new Error('Belum selesai setelah 30 menit.');
+        }
+      }
+
       async function sendMessage(rawText) {
         const text = rawText.trim();
         if (!text || isGenerating) return;
@@ -1135,15 +1178,10 @@
             headers['Authorization'] = `Bearer ${settings.token.trim()}`;
           }
 
-          const res = await fetch(settings.endpoint.trim(), {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              model: settings.model.trim() || 'hermes-agent',
-              messages: payloadMessages,
-              stream: false
-            })
-          });
+          const res = await hermesRequest(
+            settings.endpoint.trim(), headers,
+            settings.model.trim() || 'hermes-agent', payloadMessages
+          );
 
           if (!res.ok) {
             throw { status: res.status, message: `HTTP ${res.status}` };
