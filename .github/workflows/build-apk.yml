@@ -21,6 +21,10 @@ jobs:
       - run: npm run build
       - run: test -d android || npx cap add android
       - run: npx cap sync android
+      - name: Perbaiki kolom ketik tertutup keyboard
+        run: |
+          sed -i 's#</style>#<item name="android:windowOptOutEdgeToEdgeEnforcement">true</item></style>#g' android/app/src/main/res/values/styles.xml
+          sed -i 's#android:name=".MainActivity"#& android:windowSoftInputMode="adjustResize"#' android/app/src/main/AndroidManifest.xml
       - run: chmod +x gradlew && ./gradlew assembleDebug
         working-directory: android
       - uses: actions/upload-artifact@v4
