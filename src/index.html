@@ -438,13 +438,27 @@
           </div>
 
           <div>
-            <label for="inputModel" class="mb-1 block text-xs font-medium text-ink">Nama Model / Agen</label>
+            <label for="inputProvider" class="mb-1 block text-xs font-medium text-ink">Penyedia Model (opsional)</label>
+            <input id="inputProvider" list="listProvider" type="text" placeholder="Kosong = bawaan server" class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15" />
+            <datalist id="listProvider">
+              <option value="openrouter"></option><option value="anthropic"></option>
+              <option value="deepseek"></option><option value="custom"></option>
+            </datalist>
+          </div>
+
+          <div>
+            <label for="inputModel" class="mb-1 block text-xs font-medium text-ink">Model</label>
             <input
               id="inputModel"
+              list="listModel"
               type="text"
-              placeholder="hermes-agent"
+              placeholder="hermes-agent = bawaan server"
               class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
             />
+            <datalist id="listModel">
+              <option value="hermes-agent"></option><option value="deepseek-v4.1-flash"></option>
+              <option value="claude-haiku-5-5"></option>
+            </datalist>
           </div>
         </div>
 
@@ -592,6 +606,7 @@
       const inputEndpoint = document.getElementById('inputEndpoint');
       const inputToken = document.getElementById('inputToken');
       const inputModel = document.getElementById('inputModel');
+      const inputProvider = document.getElementById('inputProvider');
       const inputSystemPrompt = document.getElementById('inputSystemPrompt');
       const btnToggleToken = document.getElementById('btnToggleToken');
       const btnTestConnection = document.getElementById('btnTestConnection');
@@ -709,11 +724,29 @@
       // ============================================================
       // 3. Renderer Markdown Ringan
       // ============================================================
+      // Ubah [judul](url) dan alamat polos menjadi tautan; isi `kode` dibiarkan.
+      function linkify(html) {
+        const anchor = (url, label) =>
+          `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;text-decoration:underline;overflow-wrap:anywhere">${label}</a>`;
+        return html.split(/(<code[^>]*>[\s\S]*?<\/code>)/).map((part) => {
+          if (part.startsWith('<code')) return part;
+          return part.replace(
+            /\[([^\]\n]+)\]\((https?:\/\/[^\s<>()]+(?:\([^\s<>()]*\))?)\)|(https?:\/\/(?:(?!&quot;|&#39;|&#039;|&lt;|&gt;)[^\s<>"'])+)/g,
+            (match, label, mdUrl, bare) => {
+              if (mdUrl) return anchor(mdUrl, label);
+              const tail = bare.match(/[.,;:!?)\]}*،؛؟]+$/);
+              const url = tail ? bare.slice(0, -tail[0].length) : bare;
+              return anchor(url, url) + (tail ? tail[0] : '');
+            }
+          );
+        }).join('');
+      }
+
       function formatInlineMarkdown(text) {
         let out = escapeHtml(text);
         out = out.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
         out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
-        return out;
+        return linkify(out);
       }
 
       function renderMarkdown(rawText) {
@@ -1068,10 +1101,16 @@
       }
 
       // Runs API: kirim tugas, lalu cek hasilnya berkala (tahan timeout 524 dan layar mati).
-      async function hermesRequest(endpoint, headers, model, messages) {
+      // Penyedia hanya dikirim bila model bukan alias bawaan server.
+      function providerField(model, provider) {
+        return provider && model && model !== 'hermes-agent' ? { provider } : {};
+      }
+
+      async function hermesRequest(endpoint, headers, model, messages, provider) {
+        const extra = providerField(model, provider);
         const chat = () => fetch(endpoint, {
           method: 'POST', headers,
-          body: JSON.stringify({ model, messages, stream: false })
+          body: JSON.stringify({ model, ...extra, messages, stream: false })
         });
         if (!/\/chat\/completions\/?$/.test(endpoint)) return chat();
         const runsUrl = endpoint.replace(/\/chat\/completions\/?$/, '/runs');
@@ -1079,6 +1118,7 @@
         const turns = messages.filter((m) => m.role !== 'system');
         const body = {
           model,
+          ...extra,
           input: turns[turns.length - 1].content,
           conversation_history: turns.slice(0, -1)
         };
@@ -1180,7 +1220,8 @@
 
           const res = await hermesRequest(
             settings.endpoint.trim(), headers,
-            settings.model.trim() || 'hermes-agent', payloadMessages
+            settings.model.trim() || 'hermes-agent', payloadMessages,
+            (settings.provider || '').trim()
           );
 
           if (!res.ok) {
@@ -1305,6 +1346,7 @@
         inputEndpoint.value = settings.endpoint || '';
         inputToken.value = settings.token || '';
         inputModel.value = settings.model || 'hermes-agent';
+        inputProvider.value = settings.provider || '';
         inputSystemPrompt.value = settings.systemPrompt || '';
         testResultBox.classList.add('hidden');
         settingsModal.classList.remove('hidden');
@@ -1346,6 +1388,7 @@
             headers,
             body: JSON.stringify({
               model: inputModel.value.trim() || 'hermes-agent',
+              ...providerField(inputModel.value.trim(), inputProvider.value.trim()),
               messages: [{ role: 'user', content: 'ping' }],
               max_tokens: 16
             })
@@ -1458,6 +1501,7 @@
           endpoint: inputEndpoint.value.trim(),
           token: inputToken.value.trim(),
           model: inputModel.value.trim() || 'hermes-agent',
+          provider: inputProvider.value.trim(),
           systemPrompt: inputSystemPrompt.value.trim()
         };
         saveJSON(STORAGE_KEYS.SETTINGS, settings);
