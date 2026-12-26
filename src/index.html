@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hermes Portal" />
+  <title>Hermes Portal — Upin</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            canvas: '#F8FAFC',
+            surface: '#FFFFFF',
+            sidebar: '#F1F5F9',
+            line: '#E2E8F0',
+            ink: '#0F172A',
+            muted: '#64748B',
+            brand: '#2563EB',
+            brandDark: '#1D4ED8'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Pengaturan dasar agar mulus di mobile Chrome */
+    html, body {
+      height: 100%;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Scrollbar tipis dan bersih */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    /* Sembunyikan scrollbar pada chip aksi cepat */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animasi mengetik (typing indicator) */
+    @keyframes dotPulse {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      animation: dotPulse 1.3s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.26s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.13s; }
+
+    /* Gaya dasar Markdown di dalam pesan */
+    .md-content p + p {
+      margin-top: 0.625rem;
+    }
+    .md-content ul, .md-content ol {
+      margin-top: 0.4rem;
+      margin-bottom: 0.4rem;
+      padding-left: 1.25rem;
+    }
+    .md-content ul {
+      list-style-type: disc;
+    }
+    .md-content ol {
+      list-style-type: decimal;
+    }
+    .md-content li + li {
+      margin-top: 0.25rem;
+    }
+    .md-content strong {
+      font-weight: 600;
+      color: #0F172A;
+    }
+    .md-content code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      border: 1px solid #E2E8F0;
+      border-radius: 0.375rem;
+      padding: 0.1rem 0.35rem;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-canvas text-ink">
+  <!-- Shell Utama Responsif (Sidebar di desktop, Slide-out Drawer di mobile) -->
+  <div class="relative mx-auto flex h-[100dvh] w-full overflow-hidden bg-canvas">
+
+    <!-- Backdrop Gelap untuk Drawer Mobile -->
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-ink/40 backdrop-blur-[1px] transition-opacity md:hidden"></div>
+
+    <!-- Sidebar / Drawer Daftar Channel -->
+    <aside
+      id="sidebar"
+      class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-line bg-sidebar transition-transform duration-200 ease-out md:static md:w-64 md:translate-x-0 lg:w-72"
+      aria-label="Daftar Channel"
+    >
+      <!-- Header Server "Upin" -->
+      <div class="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-sm font-bold text-white">
+            U
+          </div>
+          <div class="min-w-0">
+            <h2 class="truncate text-sm font-bold tracking-tight text-ink">Upin</h2>
+            <p class="truncate text-[11px] font-medium text-muted">Hermes Portal</p>
+          </div>
+        </div>
+        <button id="btnCloseSidebar" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-canvas hover:text-ink md:hidden" aria-label="Tutup Menu Channel">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Kolom Pencarian Channel -->
+      <div class="px-3 pt-3 pb-2">
+        <div class="relative">
+          <svg class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="channelSearchInput"
+            type="text"
+            placeholder="Cari channel..."
+            class="w-full rounded-xl border border-line bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
+          />
+        </div>
+      </div>
+
+      <!-- Header Seksi Text Channels + Tombol + -->
+      <div class="flex items-center justify-between px-3 pb-1.5 pt-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Text Channels</span>
+        <button
+          id="btnAddChannelTop"
+          type="button"
+          title="Tambah Channel Baru"
+          class="flex h-6 w-6 items-center justify-center rounded-md text-muted transition hover:bg-surface hover:text-ink active:scale-95"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Daftar Channel (Scrollable) -->
+      <nav id="channelList" class="custom-scroll flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
+        <!-- Item channel dirender lewat JS -->
+      </nav>
+
+      <!-- Tombol Tambah Channel di Bawah Daftar -->
+      <div class="border-t border-line bg-surface/80 p-2.5">
+        <button
+          id="btnAddChannelBottom"
+          type="button"
+          class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-canvas px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand hover:bg-blue-50 hover:text-brand active:scale-[0.99]"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Tambah Channel
+        </button>
+      </div>
+
+      <!-- Footer Profil Pengguna (nasih) -->
+      <div class="flex items-center justify-between border-t border-line bg-surface px-3 py-2.5">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-ink">
+            N
+            <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-emerald-500"></span>
+          </div>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-semibold text-ink">nasih</p>
+            <p class="truncate text-[10px] font-medium text-emerald-600">Online</p>
+          </div>
+        </div>
+        <button id="btnSidebarSettings" type="button" title="Pengaturan Koneksi" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-canvas hover:text-ink">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Kolom Utama Chat -->
+    <div class="flex min-w-0 flex-1 flex-col bg-canvas">
+      <!-- Header Atas (Sticky) -->
+      <header class="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-surface/95 px-3 py-2.5 backdrop-blur-md sm:px-4">
+        <div class="flex min-w-0 items-center gap-2">
+          <!-- Tombol Hamburger (Mobile) -->
+          <button id="btnOpenSidebar" type="button" title="Buka Daftar Channel" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-transparent text-ink transition hover:border-line hover:bg-canvas active:scale-95 md:hidden">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="min-w-0">
+            <h1 id="activeChannelTitle" class="flex items-center gap-1 truncate text-sm font-semibold tracking-tight text-ink sm:text-base">
+              <span class="text-muted font-medium">#</span><span>general</span>
+            </h1>
+            <div class="flex items-center gap-1.5">
+              <span id="statusDot" class="inline-block h-2 w-2 rounded-full bg-amber-500"></span>
+              <span id="statusText" class="truncate text-[11px] font-medium text-muted">Mode Demo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Header -->
+        <div class="flex items-center gap-1.5">
+          <button id="btnResetChat" type="button" title="Hapus Riwayat Channel Ini" class="flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-muted transition hover:border-line hover:bg-canvas hover:text-ink active:scale-95">
+            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+          </button>
+          <button id="btnOpenSettings" type="button" title="Pengaturan Koneksi" class="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:bg-canvas active:scale-95">
+            <svg class="h-4 w-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+            <span class="hidden sm:inline">Pengaturan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Area Pesan (Scrollable) -->
+      <main id="chatContainer" class="custom-scroll flex-1 overflow-y-auto px-3 py-4 sm:px-5">
+        <div id="messageList" class="mx-auto flex w-full max-w-2xl flex-col gap-3.5 pb-2">
+          <!-- Pesan dirender di sini lewat JavaScript -->
+        </div>
+
+        <!-- Indikator Mengetik -->
+        <div id="typingIndicator" class="mx-auto mt-2 hidden w-full max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-3 shadow-xs">
+            <span class="text-xs font-medium text-muted">Hermes sedang memproses</span>
+            <div class="flex items-center gap-1">
+              <span class="typing-dot h-1.5 w-1.5 rounded-full bg-brand"></span>
+              <span class="typing-dot h-1.5 w-1.5 rounded-full bg-brand"></span>
+              <span class="typing-dot h-1.5 w-1.5 rounded-full bg-brand"></span>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Composer Bawah -->
+      <footer class="border-t border-line bg-surface px-3 pb-3 pt-2 sm:px-5">
+        <div class="mx-auto w-full max-w-2xl">
+          <!-- Quick-Action Chips -->
+          <div id="quickChipsContainer" class="no-scrollbar mb-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <!-- Dirender dinamis sesuai channel aktif -->
+          </div>
+
+          <!-- Baris Input Pesan -->
+          <form id="chatForm" class="flex items-end gap-2 rounded-2xl border border-line bg-canvas p-1.5 transition focus-within:border-brand focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/15">
+            <textarea
+              id="messageInput"
+              rows="1"
+              placeholder="Kirim pesan ke #general..."
+              class="custom-scroll max-h-36 min-h-[38px] w-full resize-none bg-transparent px-2.5 py-2 text-sm leading-relaxed text-ink placeholder:text-muted focus:outline-none"
+            ></textarea>
+            <button
+              id="btnSend"
+              type="submit"
+              title="Kirim pesan"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-brandDark active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+          <p class="mt-1.5 text-center text-[11px] text-muted">
+            Enter untuk kirim · Shift+Enter untuk baris baru · Riwayat tersimpan per channel
+          </p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Channel Baru -->
+  <div id="addChannelModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="addChannelTitle">
+    <div class="w-full max-w-md rounded-t-2xl border border-line bg-surface shadow-xl sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
+        <div>
+          <h2 id="addChannelTitle" class="text-base font-semibold text-ink">Tambah Channel Baru</h2>
+          <p class="text-xs text-muted">Buat ruang obrolan khusus di server Upin</p>
+        </div>
+        <button id="btnCloseAddChannel" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-canvas hover:text-ink" aria-label="Tutup">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="addChannelForm" class="space-y-4 px-5 py-4">
+        <div>
+          <label for="newChannelName" class="mb-1 block text-xs font-medium text-ink">Nama Channel</label>
+          <div class="flex items-center rounded-xl border border-line bg-canvas px-3 focus-within:border-brand focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/15">
+            <span class="mr-1.5 text-sm font-semibold text-muted">#</span>
+            <input
+              id="newChannelName"
+              type="text"
+              required
+              maxlength="32"
+              placeholder="misal: riset-produk"
+              class="w-full bg-transparent py-2 text-sm text-ink placeholder:text-muted focus:outline-none"
+            />
+          </div>
+          <p class="mt-1 text-[11px] text-muted">Otomatis diformat menjadi huruf kecil dengan tanda hubung.</p>
+          <p id="addChannelError" class="mt-1 hidden text-xs font-medium text-red-600"></p>
+        </div>
+
+        <div>
+          <label for="newChannelDesc" class="mb-1 block text-xs font-medium text-ink">Deskripsi / System Prompt Khusus (Opsional)</label>
+          <textarea
+            id="newChannelDesc"
+            rows="3"
+            placeholder="Contoh: Fokus membahas ide konten, riset pasar, dan evaluasi iklan."
+            class="w-full resize-none rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 border-t border-line pt-3.5">
+          <button id="btnCancelAddChannel" type="button" class="rounded-xl px-3.5 py-2 text-xs font-medium text-muted transition hover:bg-canvas hover:text-ink">
+            Batal
+          </button>
+          <button type="submit" class="rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brandDark active:scale-95">
+            Buat Channel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Koneksi -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-line bg-surface shadow-xl sm:rounded-2xl">
+      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface px-5 py-3.5">
+        <div>
+          <h2 id="settingsTitle" class="text-base font-semibold text-ink">Pengaturan Koneksi</h2>
+          <p class="text-xs text-muted">Konfigurasi akses ke server Hermes Agent Anda</p>
+        </div>
+        <button id="btnCloseSettings" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-canvas hover:text-ink" aria-label="Tutup">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="settingsForm" class="space-y-4 px-5 py-4">
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted">Mode Koneksi</label>
+          <div class="grid grid-cols-2 gap-2 rounded-xl border border-line bg-canvas p-1">
+            <button type="button" id="modeDemoBtn" data-mode="demo" class="mode-toggle rounded-lg px-3 py-2 text-xs font-semibold transition">
+              Mode Demo
+            </button>
+            <button type="button" id="modeLiveBtn" data-mode="live" class="mode-toggle rounded-lg px-3 py-2 text-xs font-semibold transition">
+              Live API (VPS)
+            </button>
+          </div>
+          <p id="modeHint" class="mt-1.5 text-xs text-muted">
+            Simulasi respons lokal tanpa memerlukan server aktif.
+          </p>
+        </div>
+
+        <div id="liveApiFields" class="space-y-3.5">
+          <div>
+            <label for="inputEndpoint" class="mb-1 block text-xs font-medium text-ink">Endpoint URL (OpenAI-compatible)</label>
+            <input
+              id="inputEndpoint"
+              type="url"
+              placeholder="https://hermes.domain-anda.com/v1/chat/completions"
+              class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
+            />
+          </div>
+
+          <div>
+            <label for="inputToken" class="mb-1 block text-xs font-medium text-ink">Bearer Token / API Key</label>
+            <div class="relative">
+              <input
+                id="inputToken"
+                type="password"
+                autocomplete="off"
+                placeholder="sk-... atau token rahasia server Anda"
+                class="w-full rounded-xl border border-line bg-canvas py-2 pl-3 pr-10 text-sm text-ink placeholder:text-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
+              />
+              <button type="button" id="btnToggleToken" class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted hover:text-ink" title="Tampilkan / Sembunyikan token">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <p class="mt-1 text-[11px] text-muted">Token hanya disimpan di <code>localStorage</code> browser perangkat ini.</p>
+          </div>
+
+          <div>
+            <label for="inputModel" class="mb-1 block text-xs font-medium text-ink">Nama Model / Agen</label>
+            <input
+              id="inputModel"
+              type="text"
+              placeholder="hermes-agent"
+              class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputSystemPrompt" class="mb-1 block text-xs font-medium text-ink">System Prompt Global (Opsional)</label>
+          <textarea
+            id="inputSystemPrompt"
+            rows="3"
+            placeholder="Contoh: Anda adalah Hermes Agent pribadi saya. Jawab ringkas, jelas, dan dalam Bahasa Indonesia."
+            class="w-full resize-none rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
+          ></textarea>
+        </div>
+
+        <div id="testResultBox" class="hidden rounded-xl border px-3 py-2.5 text-xs leading-relaxed"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3.5">
+          <button
+            type="button"
+            id="btnTestConnection"
+            class="flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-canvas active:scale-95"
+          >
+            <svg class="h-3.5 w-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Uji Koneksi
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCancelSettings" class="rounded-xl px-3.5 py-2 text-xs font-medium text-muted transition hover:bg-canvas hover:text-ink">
+              Batal
+            </button>
+            <button type="submit" class="rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brandDark active:scale-95">
+              Simpan Pengaturan
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus Riwayat Channel -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-2xl border border-line bg-surface p-5 shadow-xl">
+      <h3 class="text-sm font-semibold text-ink">Hapus Riwayat Channel Ini?</h3>
+      <p id="confirmModalText" class="mt-1.5 text-xs leading-relaxed text-muted">
+        Semua pesan di channel ini akan dihapus. Channel lain dan pengaturan API tetap aman.
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="rounded-xl border border-line px-3.5 py-2 text-xs font-medium text-ink transition hover:bg-canvas">
+          Batal
+        </button>
+        <button id="btnConfirmReset" type="button" class="rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-red-700 active:scale-95">
+          Hapus & Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi Ringan -->
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Konfigurasi Penyimpanan, Channel Bawaan "Upin" & State
+      // ============================================================
+      const STORAGE_KEYS = {
+        SETTINGS: 'hermes_portal_settings_v1',
+        CHANNELS: 'hermes_portal_channels_v1',
+        MESSAGES_MAP: 'hermes_portal_messages_by_channel_v1',
+        ACTIVE_CHANNEL: 'hermes_portal_active_channel_v1'
+      };
+
+      const DEFAULT_CHANNELS = [
+        { id: 'general', name: 'general', desc: 'Diskusi umum & koordinasi Hermes Agent.', isDefault: true },
+        { id: 'syamilah', name: 'syamilah', desc: 'Riset dan rujukan kitab dari Maktabah Syamilah.', isDefault: true },
+        { id: 'ads', name: 'ads', desc: 'Strategi iklan, copywriting, dan evaluasi kampanye.', isDefault: true },
+        { id: 'program', name: 'program', desc: 'Koding, skrip otomatis, dan pengelolaan VPS.', isDefault: true },
+        { id: 'kitabonline', name: 'kitabonline', desc: 'Pengembangan & pengelolaan konten kitab online.', isDefault: true },
+        { id: 'turots', name: 'turots', desc: 'Kajian literatur klasik dan manuskrip turots.', isDefault: true },
+        { id: 'aljami', name: 'aljami', desc: 'Topik dan proyek khusus Aljami.', isDefault: true },
+        { id: 'gambar-dan-video', name: 'gambar-dan-video', desc: 'Ide visual, prompt gambar, dan skrip video.', isDefault: true },
+        { id: 'nulis', name: 'nulis', desc: 'Draft artikel, buku, dan penyuntingan tulisan.', isDefault: true }
+      ];
+
+      const DEFAULT_SETTINGS = {
+        mode: 'demo',
+        endpoint: '',
+        token: '',
+        model: 'hermes-agent',
+        systemPrompt: 'Anda adalah Hermes Agent pribadi saya. Berikan jawaban yang ringkas, akurat, dan dalam Bahasa Indonesia.'
+      };
+
+      let settings = loadJSON(STORAGE_KEYS.SETTINGS, { ...DEFAULT_SETTINGS }, true);
+      let channels = loadChannels();
+      let messagesByChannel = loadJSON(STORAGE_KEYS.MESSAGES_MAP, {});
+      let activeChannelId = loadActiveChannelId();
+      let channelSearchQuery = '';
+      let isGenerating = false;
+      let tempModalMode = settings.mode;
+
+      // Referensi Elemen DOM
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const btnOpenSidebar = document.getElementById('btnOpenSidebar');
+      const btnCloseSidebar = document.getElementById('btnCloseSidebar');
+      const channelSearchInput = document.getElementById('channelSearchInput');
+      const channelList = document.getElementById('channelList');
+      const btnAddChannelTop = document.getElementById('btnAddChannelTop');
+      const btnAddChannelBottom = document.getElementById('btnAddChannelBottom');
+      const btnSidebarSettings = document.getElementById('btnSidebarSettings');
+
+      const activeChannelTitle = document.getElementById('activeChannelTitle');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const chatContainer = document.getElementById('chatContainer');
+      const messageList = document.getElementById('messageList');
+      const typingIndicator = document.getElementById('typingIndicator');
+      const quickChipsContainer = document.getElementById('quickChipsContainer');
+      const chatForm = document.getElementById('chatForm');
+      const messageInput = document.getElementById('messageInput');
+      const btnSend = document.getElementById('btnSend');
+
+      // Modal Tambah Channel
+      const addChannelModal = document.getElementById('addChannelModal');
+      const addChannelForm = document.getElementById('addChannelForm');
+      const newChannelName = document.getElementById('newChannelName');
+      const newChannelDesc = document.getElementById('newChannelDesc');
+      const addChannelError = document.getElementById('addChannelError');
+      const btnCloseAddChannel = document.getElementById('btnCloseAddChannel');
+      const btnCancelAddChannel = document.getElementById('btnCancelAddChannel');
+
+      // Modal Pengaturan
+      const settingsModal = document.getElementById('settingsModal');
+      const settingsForm = document.getElementById('settingsForm');
+      const btnOpenSettings = document.getElementById('btnOpenSettings');
+      const btnCloseSettings = document.getElementById('btnCloseSettings');
+      const btnCancelSettings = document.getElementById('btnCancelSettings');
+      const modeDemoBtn = document.getElementById('modeDemoBtn');
+      const modeLiveBtn = document.getElementById('modeLiveBtn');
+      const modeHint = document.getElementById('modeHint');
+      const liveApiFields = document.getElementById('liveApiFields');
+      const inputEndpoint = document.getElementById('inputEndpoint');
+      const inputToken = document.getElementById('inputToken');
+      const inputModel = document.getElementById('inputModel');
+      const inputSystemPrompt = document.getElementById('inputSystemPrompt');
+      const btnToggleToken = document.getElementById('btnToggleToken');
+      const btnTestConnection = document.getElementById('btnTestConnection');
+      const testResultBox = document.getElementById('testResultBox');
+
+      // Modal Konfirmasi Reset
+      const btnResetChat = document.getElementById('btnResetChat');
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmModalText = document.getElementById('confirmModalText');
+      const btnConfirmCancel = document.getElementById('btnConfirmCancel');
+      const btnConfirmReset = document.getElementById('btnConfirmReset');
+      const toastEl = document.getElementById('toast');
+
+      // ============================================================
+      // 2. Fungsi Utilitas Storage & UI
+      // ============================================================
+      function loadJSON(key, fallback, mergeObject = false) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return mergeObject ? { ...fallback, ...parsed } : parsed;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          showToast('Penyimpanan lokal penuh atau tidak tersedia.');
+        }
+      }
+
+      function loadChannels() {
+        const stored = loadJSON(STORAGE_KEYS.CHANNELS, null);
+        if (!Array.isArray(stored) || stored.length === 0) {
+          return DEFAULT_CHANNELS.map((c) => ({ ...c }));
+        }
+        return stored;
+      }
+
+      function loadActiveChannelId() {
+        const saved = localStorage.getItem(STORAGE_KEYS.ACTIVE_CHANNEL);
+        if (saved && channels.some((c) => c.id === saved)) return saved;
+        return channels[0].id;
+      }
+
+      function getActiveChannel() {
+        return channels.find((c) => c.id === activeChannelId) || channels[0];
+      }
+
+      function getChannelMessages(channelId) {
+        if (!Array.isArray(messagesByChannel[channelId])) {
+          messagesByChannel[channelId] = [];
+        }
+        return messagesByChannel[channelId];
+      }
+
+      function formatChannelSlug(raw) {
+        return String(raw || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '');
+      }
+
+      let toastTimer = null;
+      function showToast(text) {
+        toastEl.textContent = text;
+        toastEl.classList.remove('opacity-0', '-translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', '-translate-y-2');
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyTextToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(textarea);
+        showToast(ok ? 'Kode berhasil disalin' : 'Gagal menyalin kode');
+      }
+
+      function formatTime(isoOrDate) {
+        const d = isoOrDate ? new Date(isoOrDate) : new Date();
+        return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      // ============================================================
+      // 3. Renderer Markdown Ringan
+      // ============================================================
+      function formatInlineMarkdown(text) {
+        let out = escapeHtml(text);
+        out = out.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+        out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+        return out;
+      }
+
+      function renderMarkdown(rawText) {
+        const text = String(rawText || '');
+        const segments = text.split(/(```[\s\S]*?```)/g);
+        let html = '';
+
+        segments.forEach((seg) => {
+          if (seg.startsWith('```') && seg.endsWith('```')) {
+            const inner = seg.slice(3, -3);
+            const firstNewline = inner.indexOf('\n');
+            let lang = 'code';
+            let code = inner;
+            if (firstNewline !== -1) {
+              const possibleLang = inner.slice(0, firstNewline).trim();
+              if (possibleLang && /^[a-zA-Z0-9_+-]+$/.test(possibleLang)) {
+                lang = possibleLang;
+                code = inner.slice(firstNewline + 1);
+              }
+            }
+            const cleanCode = code.replace(/\n$/, '');
+            const encoded = encodeURIComponent(cleanCode);
+            html += `
+              <div class="my-2.5 overflow-hidden rounded-xl border border-line bg-slate-900 text-slate-100">
+                <div class="flex items-center justify-between border-b border-slate-700/70 bg-slate-800/80 px-3 py-1.5">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-slate-300">${escapeHtml(lang)}</span>
+                  <button type="button" data-copy-code="${encoded}" class="btn-copy-code inline-flex items-center gap-1 rounded-md border border-slate-600/80 bg-slate-700/60 px-2 py-0.5 text-[11px] font-medium text-slate-100 transition hover:bg-slate-600">
+                    Salin
+                  </button>
+                </div>
+                <pre class="custom-scroll overflow-x-auto p-3 text-xs leading-relaxed"><code class="font-mono">${escapeHtml(cleanCode)}</code></pre>
+              </div>
+            `;
+            return;
+          }
+
+          const lines = seg.split('\n');
+          let inUl = false;
+          let inOl = false;
+
+          const closeLists = () => {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (inOl) { html += '</ol>'; inOl = false; }
+          };
+
+          lines.forEach((line) => {
+            const trimmed = line.trim();
+            if (!trimmed) {
+              closeLists();
+              return;
+            }
+            const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+            const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+
+            if (ulMatch) {
+              if (inOl) { html += '</ol>'; inOl = false; }
+              if (!inUl) { html += '<ul>'; inUl = true; }
+              html += `<li>${formatInlineMarkdown(ulMatch[1])}</li>`;
+            } else if (olMatch) {
+              if (inUl) { html += '</ul>'; inUl = false; }
+              if (!inOl) { html += '<ol>'; inOl = true; }
+              html += `<li>${formatInlineMarkdown(olMatch[1])}</li>`;
+            } else {
+              closeLists();
+              html += `<p>${formatInlineMarkdown(trimmed)}</p>`;
+            }
+          });
+          closeLists();
+        });
+
+        return html || '<p></p>';
+      }
+
+      // ============================================================
+      // 4. Sidebar Drawer & Render Daftar Channel
+      // ============================================================
+      function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      }
+
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      }
+
+      function renderChannelList() {
+        channelList.innerHTML = '';
+        const q = channelSearchQuery.toLowerCase().trim();
+        const filtered = channels.filter((c) => c.name.toLowerCase().includes(q));
+
+        if (filtered.length === 0) {
+          channelList.innerHTML = `<p class="px-3 py-4 text-center text-xs text-muted">Channel tidak ditemukan.</p>`;
+          return;
+        }
+
+        filtered.forEach((ch) => {
+          const isActive = ch.id === activeChannelId;
+          const wrapper = document.createElement('div');
+          wrapper.className = `group flex items-center justify-between rounded-xl px-2.5 py-2 text-sm transition cursor-pointer ${
+            isActive
+              ? 'bg-surface font-semibold text-ink shadow-xs border border-line'
+              : 'font-medium text-muted hover:bg-surface/60 hover:text-ink border border-transparent'
+          }`;
+          wrapper.setAttribute('data-channel-id', ch.id);
+
+          const left = document.createElement('div');
+          left.className = 'flex min-w-0 flex-1 items-center gap-2';
+          left.innerHTML = `
+            <span class="text-base leading-none ${isActive ? 'text-brand' : 'text-slate-400'}">#</span>
+            <span class="truncate text-[13px]">${escapeHtml(ch.name)}</span>
+          `;
+
+          wrapper.appendChild(left);
+
+          // Tampilkan tombol hapus hanya untuk channel buatan pengguna
+          if (!ch.isDefault) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.title = `Hapus #${ch.name}`;
+            delBtn.setAttribute('data-delete-channel', ch.id);
+            delBtn.className = 'ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 opacity-100 transition hover:bg-red-50 hover:text-red-600 md:opacity-0 md:group-hover:opacity-100';
+            delBtn.innerHTML = `
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+              </svg>
+            `;
+            wrapper.appendChild(delBtn);
+          }
+
+          channelList.appendChild(wrapper);
+        });
+      }
+
+      function switchChannel(channelId) {
+        if (!channels.some((c) => c.id === channelId)) return;
+        activeChannelId = channelId;
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_CHANNEL, activeChannelId);
+        updateActiveChannelUI();
+        renderChannelList();
+        renderQuickChips();
+        renderMessages();
+        closeSidebar();
+      }
+
+      function updateActiveChannelUI() {
+        const ch = getActiveChannel();
+        activeChannelTitle.innerHTML = `<span class="font-medium text-muted">#</span><span class="truncate">${escapeHtml(ch.name)}</span>`;
+        messageInput.placeholder = `Kirim pesan ke #${ch.name}...`;
+      }
+
+      function renderQuickChips() {
+        const ch = getActiveChannel();
+        let chips = [
+          { label: 'Cek Status', prompt: 'Cek status agen Hermes, uptime server, dan penggunaan resource saat ini.' },
+          { label: 'Daftar Skill', prompt: 'Tampilkan daftar skill dan tool aktif yang tersedia di Hermes.' },
+          { label: 'Ringkas Tugas', prompt: 'Ringkas tugas terjadwal (cron job) atau antrean kerja hari ini.' },
+          { label: 'Contoh Nginx', prompt: 'Berikan contoh konfigurasi Nginx reverse proxy yang aman untuk API Hermes.' }
+        ];
+
+        if (ch.id === 'ads') {
+          chips = [
+            { label: 'Ide Hook Iklan', prompt: 'Buatkan 3 ide hook iklan singkat yang menarik untuk media sosial.' },
+            { label: 'Evaluasi CTR', prompt: 'Bantu analisis penyebab CTR iklan rendah dan cara memperbaikinya.' },
+            { label: 'Ringkas Tugas', prompt: 'Ringkas daftar kampanye atau tugas iklan hari ini.' }
+          ];
+        } else if (ch.id === 'syamilah' || ch.id === 'turots' || ch.id === 'kitabonline') {
+          chips = [
+            { label: 'Cari Referensi', prompt: `Bantu carikan kerangka rujukan pembahasan untuk channel #${ch.name}.` },
+            { label: 'Ringkas Pembahasan', prompt: 'Buatkan ringkasan poin-poin utama dalam format daftar yang rapi.' },
+            { label: 'Cek Status', prompt: 'Cek status agen Hermes dan tool yang tersedia.' }
+          ];
+        } else if (ch.id === 'nulis') {
+          chips = [
+            { label: 'Buat Outline', prompt: 'Buatkan outline artikel yang terstruktur dan mudah dibaca.' },
+            { label: 'Perbaiki Bahasa', prompt: 'Bantu rapikan gaya bahasa agar lebih ringkas dan mengalir.' },
+            { label: 'Ide Judul', prompt: 'Berikan 5 alternatif judul yang menarik dan informatif.' }
+          ];
+        } else if (ch.id === 'gambar-dan-video') {
+          chips = [
+            { label: 'Prompt Gambar', prompt: 'Buatkan prompt pembuatan gambar yang detail dan bersih.' },
+            { label: 'Skrip Video Pendek', prompt: 'Buatkan skrip video pendek 30 detik (hook, isi, penutup).' }
+          ];
+        } else if (ch.id === 'program') {
+          chips = [
+            { label: 'Contoh Nginx', prompt: 'Berikan contoh konfigurasi Nginx reverse proxy yang aman untuk API Hermes.' },
+            { label: 'Cek Status VPS', prompt: 'Cek status agen Hermes, uptime server, dan penggunaan resource saat ini.' },
+            { label: 'Daftar Skill', prompt: 'Tampilkan daftar skill dan tool aktif yang tersedia di Hermes.' }
+          ];
+        }
+
+        quickChipsContainer.innerHTML = chips
+          .map(
+            (chip) =>
+              `<button type="button" data-prompt="${escapeHtml(chip.prompt)}" class="quick-chip shrink-0 rounded-full border border-line bg-canvas px-3 py-1 text-xs font-medium text-ink transition hover:border-brand/40 hover:bg-blue-50 hover:text-brand active:scale-95">${escapeHtml(chip.label)}</button>`
+          )
+          .join('');
+      }
+
+      // ============================================================
+      // 5. Render Pesan & Status Koneksi
+      // ============================================================
+      function updateHeaderStatus() {
+        if (settings.mode === 'live' && settings.endpoint.trim()) {
+          statusDot.className = 'inline-block h-2 w-2 rounded-full bg-emerald-500';
+          statusText.textContent = 'Terhubung · Live API';
+        } else if (settings.mode === 'live') {
+          statusDot.className = 'inline-block h-2 w-2 rounded-full bg-red-500';
+          statusText.textContent = 'Endpoint belum diatur';
+        } else {
+          statusDot.className = 'inline-block h-2 w-2 rounded-full bg-amber-500';
+          statusText.textContent = 'Mode Demo (Simulasi)';
+        }
+      }
+
+      function renderMessages() {
+        const ch = getActiveChannel();
+        const messages = getChannelMessages(ch.id);
+        messageList.innerHTML = '';
+
+        if (messages.length === 0) {
+          const welcomeEl = document.createElement('div');
+          welcomeEl.className = 'mx-auto my-6 w-full max-w-md rounded-2xl border border-line bg-surface p-5 text-center shadow-xs';
+          welcomeEl.innerHTML = `
+            <div class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-lg font-bold text-brand">
+              #
+            </div>
+            <h2 class="text-sm font-semibold text-ink">Selamat datang di #${escapeHtml(ch.name)}</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">
+              ${escapeHtml(ch.desc || 'Ruang obrolan khusus dengan Hermes Agent.')}
+            </p>
+            <div class="mt-3.5 rounded-xl border border-line bg-canvas px-3 py-2 text-[11px] text-muted">
+              Berjalan di <strong class="text-ink">${settings.mode === 'live' ? 'Mode Live API' : 'Mode Demo (Simulasi)'}</strong>. Riwayat channel ini terpisah dari channel lain.
+            </div>
+          `;
+          messageList.appendChild(welcomeEl);
+          return;
+        }
+
+        messages.forEach((msg) => {
+          const row = document.createElement('div');
+          const isUser = msg.role === 'user';
+          const isError = msg.isError === true;
+
+          row.className = `flex w-full flex-col ${isUser ? 'items-end' : 'items-start'}`;
+
+          const bubble = document.createElement('div');
+          if (isUser) {
+            bubble.className = 'max-w-[85%] rounded-2xl rounded-tr-sm bg-brand px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-xs sm:max-w-[78%]';
+            bubble.textContent = msg.content;
+          } else if (isError) {
+            bubble.className = 'md-content max-w-[90%] rounded-2xl rounded-tl-sm border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm leading-relaxed text-red-900 sm:max-w-[82%]';
+            bubble.innerHTML = renderMarkdown(msg.content);
+          } else {
+            bubble.className = 'md-content max-w-[90%] rounded-2xl rounded-tl-sm border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink shadow-xs sm:max-w-[82%]';
+            bubble.innerHTML = renderMarkdown(msg.content);
+          }
+
+          const meta = document.createElement('span');
+          meta.className = 'mt-1 px-1 text-[10px] font-medium text-muted';
+          meta.textContent = `${isUser ? 'nasih' : (isError ? 'Sistem' : 'Hermes')} · ${formatTime(msg.timestamp)}`;
+
+          row.appendChild(bubble);
+          row.appendChild(meta);
+          messageList.appendChild(row);
+        });
+
+        scrollToBottom();
+      }
+
+      function scrollToBottom() {
+        requestAnimationFrame(() => {
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        });
+      }
+
+      function setGenerating(state) {
+        isGenerating = state;
+        btnSend.disabled = state;
+        typingIndicator.classList.toggle('hidden', !state);
+        if (state) scrollToBottom();
+      }
+
+      function resizeTextarea() {
+        messageInput.style.height = 'auto';
+        const nextHeight = Math.min(messageInput.scrollHeight, 144);
+        messageInput.style.height = `${nextHeight}px`;
+      }
+
+      // ============================================================
+      // 6. Logika Pengiriman Pesan (Demo & Live API)
+      // ============================================================
+      function generateDemoReply(userText, channel) {
+        const q = userText.toLowerCase();
+        if (q.includes('status') || q.includes('uptime')) {
+          return [
+            `**Status Hermes Agent di #${channel.name} (Simulasi):**`,
+            '- **State:** Aktif (`healthy`)',
+            '- **Uptime:** 14 hari, 6 jam, 22 menit',
+            '- **CPU / RAM:** 12% / 412 MB terpakai',
+            '- **Gateway:** Web Portal API siap (tanpa polling Telegram)'
+          ].join('\n');
+        }
+        if (q.includes('skill') || q.includes('tool')) {
+          return [
+            '**Daftar Skill Aktif (Simulasi):**',
+            '1. `web_search` — Pencarian informasi real-time',
+            '2. `shell_exec` — Eksekusi perintah terbatas di VPS',
+            '3. `cron_manager` — Penjadwalan tugas otomatis',
+            '4. `note_memory` — Penyimpanan catatan & konteks per channel'
+          ].join('\n');
+        }
+        if (q.includes('nginx')) {
+          return [
+            'Berikut contoh blok `location` Nginx untuk meneruskan portal ini ke API Hermes secara aman:',
+            '```nginx',
+            'location /v1/ {',
+            '    proxy_pass http://127.0.0.1:9119/v1/;',
+            '    proxy_set_header Host $host;',
+            '    proxy_set_header X-Real-IP $remote_addr;',
+            '    add_header Access-Control-Allow-Origin "*" always;',
+            '    add_header Access-Control-Allow-Headers "Authorization, Content-Type" always;',
+            '}',
+            '```'
+          ].join('\n');
+        }
+
+        return `**[Mode Demo · #${channel.name}]** Pesan diterima: "${userText}"\n\nSetiap channel memiliki riwayat terpisah. Jika VPS Hermes Anda sudah siap, buka **Pengaturan**, ubah ke **Live API (VPS)**, lalu masukkan Endpoint URL dan Bearer Token Anda.`;
+      }
+
+      function buildFriendlyError(err, status) {
+        if (status === 401) {
+          return '**Akses ditolak (401 Unauthorized).** Bearer Token / API Key tidak valid atau belum diisi. Periksa kembali token Anda di menu **Pengaturan**.';
+        }
+        if (status === 403) {
+          return '**Terlarang (403 Forbidden).** Server menolak permintaan Anda. Pastikan izin akses atau konfigurasi firewall/proxy sudah sesuai.';
+        }
+        if (status === 404) {
+          return '**Endpoint tidak ditemukan (404 Not Found).** Pastikan URL di Pengaturan sudah mengarah ke path yang benar (misalnya `/v1/chat/completions`).';
+        }
+        if (status && status >= 500) {
+          return `**Kesalahan server (${status}).** Server Hermes di VPS sedang bermasalah atau belum aktif.`;
+        }
+        const msg = String(err && err.message ? err.message : err);
+        if (msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('networkerror')) {
+          return '**Gagal terhubung ke server.** Kemungkinan penyebab:\n- Server VPS tidak dapat dijangkau atau URL salah.\n- Header **CORS** belum diizinkan oleh server/reverse proxy.\n- Masalah *mixed content* (membuka HTTP dari halaman HTTPS).';
+        }
+        return `**Terjadi kesalahan:** ${msg}`;
+      }
+
+      async function sendMessage(rawText) {
+        const text = rawText.trim();
+        if (!text || isGenerating) return;
+
+        const ch = getActiveChannel();
+        const messages = getChannelMessages(ch.id);
+
+        messages.push({
+          role: 'user',
+          content: text,
+          timestamp: new Date().toISOString()
+        });
+        saveJSON(STORAGE_KEYS.MESSAGES_MAP, messagesByChannel);
+        renderMessages();
+
+        messageInput.value = '';
+        resizeTextarea();
+        setGenerating(true);
+
+        if (settings.mode === 'demo') {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          messages.push({
+            role: 'assistant',
+            content: generateDemoReply(text, ch),
+            timestamp: new Date().toISOString()
+          });
+          saveJSON(STORAGE_KEYS.MESSAGES_MAP, messagesByChannel);
+          setGenerating(false);
+          renderMessages();
+          return;
+        }
+
+        if (!settings.endpoint.trim()) {
+          setGenerating(false);
+          messages.push({
+            role: 'assistant',
+            isError: true,
+            content: '**Endpoint belum dikonfigurasi.** Buka menu **Pengaturan**, masukkan URL endpoint VPS Anda, lalu simpan.',
+            timestamp: new Date().toISOString()
+          });
+          saveJSON(STORAGE_KEYS.MESSAGES_MAP, messagesByChannel);
+          renderMessages();
+          return;
+        }
+
+        try {
+          const payloadMessages = [];
+          const combinedSystem = [
+            settings.systemPrompt && settings.systemPrompt.trim(),
+            ch.desc ? `Konteks channel aktif (#${ch.name}): ${ch.desc}` : `Channel aktif: #${ch.name}.`
+          ].filter(Boolean).join('\n');
+
+          if (combinedSystem) {
+            payloadMessages.push({ role: 'system', content: combinedSystem });
+          }
+
+          messages
+            .filter((m) => !m.isError)
+            .slice(-20)
+            .forEach((m) => {
+              payloadMessages.push({ role: m.role, content: m.content });
+            });
+
+          const headers = { 'Content-Type': 'application/json' };
+          if (settings.token && settings.token.trim()) {
+            headers['Authorization'] = `Bearer ${settings.token.trim()}`;
+          }
+
+          const res = await fetch(settings.endpoint.trim(), {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              model: settings.model.trim() || 'hermes-agent',
+              messages: payloadMessages,
+              stream: false
+            })
+          });
+
+          if (!res.ok) {
+            throw { status: res.status, message: `HTTP ${res.status}` };
+          }
+
+          const data = await res.json();
+          const reply =
+            (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ||
+            (data && data.reply) ||
+            (data && data.response) ||
+            JSON.stringify(data, null, 2);
+
+          messages.push({
+            role: 'assistant',
+            content: String(reply),
+            timestamp: new Date().toISOString()
+          });
+        } catch (err) {
+          messages.push({
+            role: 'assistant',
+            isError: true,
+            content: buildFriendlyError(err, err && err.status),
+            timestamp: new Date().toISOString()
+          });
+        } finally {
+          saveJSON(STORAGE_KEYS.MESSAGES_MAP, messagesByChannel);
+          setGenerating(false);
+          renderMessages();
+        }
+      }
+
+      // ============================================================
+      // 7. Kontrol Modal Tambah Channel
+      // ============================================================
+      function openAddChannelModal() {
+        newChannelName.value = '';
+        newChannelDesc.value = '';
+        addChannelError.classList.add('hidden');
+        addChannelModal.classList.remove('hidden');
+        addChannelModal.classList.add('flex');
+        setTimeout(() => newChannelName.focus(), 50);
+      }
+
+      function closeAddChannelModal() {
+        addChannelModal.classList.add('hidden');
+        addChannelModal.classList.remove('flex');
+      }
+
+      function handleCreateChannel(e) {
+        e.preventDefault();
+        const slug = formatChannelSlug(newChannelName.value);
+        if (!slug) {
+          addChannelError.textContent = 'Masukkan nama channel yang valid (huruf/angka).';
+          addChannelError.classList.remove('hidden');
+          return;
+        }
+        if (channels.some((c) => c.id === slug)) {
+          addChannelError.textContent = `Channel #${slug} sudah ada.`;
+          addChannelError.classList.remove('hidden');
+          return;
+        }
+
+        const newCh = {
+          id: slug,
+          name: slug,
+          desc: newChannelDesc.value.trim(),
+          isDefault: false
+        };
+        channels.push(newCh);
+        saveJSON(STORAGE_KEYS.CHANNELS, channels);
+        messagesByChannel[slug] = [];
+        saveJSON(STORAGE_KEYS.MESSAGES_MAP, messagesByChannel);
+
+        closeAddChannelModal();
+        switchChannel(slug);
+        showToast(`Channel #${slug} berhasil dibuat`);
+      }
+
+      function handleDeleteChannel(channelId) {
+        const idx = channels.findIndex((c) => c.id === channelId && !c.isDefault);
+        if (idx === -1) return;
+        const removed = channels[idx];
+        channels.splice(idx, 1);
+        delete messagesByChannel[channelId];
+        saveJSON(STORAGE_KEYS.CHANNELS, channels);
+        saveJSON(STORAGE_KEYS.MESSAGES_MAP, messagesByChannel);
+
+        if (activeChannelId === channelId) {
+          activeChannelId = channels[0].id;
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_CHANNEL, activeChannelId);
+          updateActiveChannelUI();
+          renderQuickChips();
+          renderMessages();
+        }
+        renderChannelList();
+        showToast(`Channel #${removed.name} dihapus`);
+      }
+
+      // ============================================================
+      // 8. Kontrol Modal Pengaturan & Uji Koneksi
+      // ============================================================
+      function updateModeUI(mode) {
+        tempModalMode = mode;
+        const isLive = mode === 'live';
+
+        modeDemoBtn.className = `mode-toggle rounded-lg px-3 py-2 text-xs font-semibold transition ${
+          !isLive ? 'bg-surface text-ink shadow-xs' : 'text-muted hover:text-ink'
+        }`;
+        modeLiveBtn.className = `mode-toggle rounded-lg px-3 py-2 text-xs font-semibold transition ${
+          isLive ? 'bg-surface text-ink shadow-xs' : 'text-muted hover:text-ink'
+        }`;
+
+        liveApiFields.classList.toggle('opacity-50', !isLive);
+        modeHint.textContent = isLive
+          ? 'Terhubung langsung ke endpoint OpenAI-compatible di VPS Anda.'
+          : 'Simulasi respons lokal tanpa memerlukan server aktif.';
+      }
+
+      function openSettingsModal() {
+        updateModeUI(settings.mode);
+        inputEndpoint.value = settings.endpoint || '';
+        inputToken.value = settings.token || '';
+        inputModel.value = settings.model || 'hermes-agent';
+        inputSystemPrompt.value = settings.systemPrompt || '';
+        testResultBox.classList.add('hidden');
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      }
+
+      function closeSettingsModal() {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      }
+
+      function showTestResult(ok, text) {
+        testResultBox.classList.remove('hidden', 'border-emerald-200', 'bg-emerald-50', 'text-emerald-900', 'border-red-200', 'bg-red-50', 'text-red-900');
+        testResultBox.classList.add(...(ok ? ['border-emerald-200', 'bg-emerald-50', 'text-emerald-900'] : ['border-red-200', 'bg-red-50', 'text-red-900']));
+        testResultBox.textContent = text;
+      }
+
+      async function handleTestConnection() {
+        if (tempModalMode === 'demo') {
+          showTestResult(true, 'Mode Demo aktif dan siap digunakan tanpa server eksternal.');
+          return;
+        }
+        const endpoint = inputEndpoint.value.trim();
+        if (!endpoint) {
+          showTestResult(false, 'Masukkan Endpoint URL terlebih dahulu sebelum menguji koneksi.');
+          return;
+        }
+
+        btnTestConnection.disabled = true;
+        btnTestConnection.textContent = 'Menguji...';
+
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (inputToken.value.trim()) {
+            headers['Authorization'] = `Bearer ${inputToken.value.trim()}`;
+          }
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              model: inputModel.value.trim() || 'hermes-agent',
+              messages: [{ role: 'user', content: 'ping' }],
+              max_tokens: 16
+            })
+          });
+          if (res.ok) {
+            showTestResult(true, `Koneksi berhasil (HTTP ${res.status}). Endpoint merespons dengan baik.`);
+          } else {
+            showTestResult(false, `Server merespons dengan status HTTP ${res.status}. Periksa URL atau token Anda.`);
+          }
+        } catch (err) {
+          showTestResult(false, 'Gagal terhubung. Pastikan server aktif, URL benar, dan CORS telah diizinkan.');
+        } finally {
+          btnTestConnection.disabled = false;
+          btnTestConnection.innerHTML = `
+            <svg class="h-3.5 w-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Uji Koneksi
+          `;
+        }
+      }
+
+      // ============================================================
+      // 9. Event Listeners
+      // ============================================================
+      btnOpenSidebar.addEventListener('click', openSidebar);
+      btnCloseSidebar.addEventListener('click', closeSidebar);
+      sidebarBackdrop.addEventListener('click', closeSidebar);
+
+      channelSearchInput.addEventListener('input', (e) => {
+        channelSearchQuery = e.target.value;
+        renderChannelList();
+      });
+
+      channelList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-channel]');
+        if (delBtn) {
+          e.stopPropagation();
+          handleDeleteChannel(delBtn.getAttribute('data-delete-channel'));
+          return;
+        }
+        const item = e.target.closest('[data-channel-id]');
+        if (item) {
+          switchChannel(item.getAttribute('data-channel-id'));
+        }
+      });
+
+      btnAddChannelTop.addEventListener('click', openAddChannelModal);
+      btnAddChannelBottom.addEventListener('click', openAddChannelModal);
+      btnCloseAddChannel.addEventListener('click', closeAddChannelModal);
+      btnCancelAddChannel.addEventListener('click', closeAddChannelModal);
+      addChannelModal.addEventListener('click', (e) => {
+        if (e.target === addChannelModal) closeAddChannelModal();
+      });
+      addChannelForm.addEventListener('submit', handleCreateChannel);
+
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendMessage(messageInput.value);
+      });
+
+      messageInput.addEventListener('input', resizeTextarea);
+      messageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage(messageInput.value);
+        }
+      });
+
+      messageList.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('.btn-copy-code');
+        if (copyBtn) {
+          const decoded = decodeURIComponent(copyBtn.getAttribute('data-copy-code') || '');
+          copyTextToClipboard(decoded);
+        }
+      });
+
+      quickChipsContainer.addEventListener('click', (e) => {
+        const chip = e.target.closest('.quick-chip');
+        if (chip) {
+          const prompt = chip.getAttribute('data-prompt') || '';
+          if (prompt) sendMessage(prompt);
+        }
+      });
+
+      btnOpenSettings.addEventListener('click', openSettingsModal);
+      btnSidebarSettings.addEventListener('click', () => {
+        closeSidebar();
+        openSettingsModal();
+      });
+      btnCloseSettings.addEventListener('click', closeSettingsModal);
+      btnCancelSettings.addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      modeDemoBtn.addEventListener('click', () => updateModeUI('demo'));
+      modeLiveBtn.addEventListener('click', () => updateModeUI('live'));
+
+      btnToggleToken.addEventListener('click', () => {
+        inputToken.type = inputToken.type === 'password' ? 'text' : 'password';
+      });
+
+      btnTestConnection.addEventListener('click', handleTestConnection);
+
+      settingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        settings = {
+          mode: tempModalMode,
+          endpoint: inputEndpoint.value.trim(),
+          token: inputToken.value.trim(),
+          model: inputModel.value.trim() || 'hermes-agent',
+          systemPrompt: inputSystemPrompt.value.trim()
+        };
+        saveJSON(STORAGE_KEYS.SETTINGS, settings);
+        updateHeaderStatus();
+        renderMessages();
+        closeSettingsModal();
+        showToast('Pengaturan berhasil disimpan');
+      });
+
+      btnResetChat.addEventListener('click', () => {
+        const ch = getActiveChannel();
+        confirmModalText.textContent = `Semua pesan di #${ch.name} akan dihapus dari penyimpanan lokal perangkat ini. Channel lain dan pengaturan API tetap aman.`;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+      btnConfirmCancel.addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) {
+          confirmModal.classList.add('hidden');
+          confirmModal.classList.remove('flex');
+        }
+      });
+      btnConfirmReset.addEventListener('click', () => {
+        const ch = getActiveChannel();
+        messagesByChannel[ch.id] = [];
+        saveJSON(STORAGE_KEYS.MESSAGES_MAP, messagesByChannel);
+        renderMessages();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        showToast(`Riwayat #${ch.name} dihapus`);
+      });
+
+      // Inisialisasi awal
+      updateHeaderStatus();
+      updateActiveChannelUI();
+      renderChannelList();
+      renderQuickChips();
+      renderMessages();
+    })();
+  </script>
+</body>
+</html>
