@@ -1,0 +1,7 @@
+{
+  "appId": "com.upin.hermesportal",
+  "appName": "Hermes Portal",
+  "webDir": "www",
+  "android": { "adjustMarginsForEdgeToEdge": "auto" },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
